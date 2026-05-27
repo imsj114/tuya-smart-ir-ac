@@ -121,13 +121,7 @@ class TuyaClimate(ClimateEntity, RestoreEntity, CoordinatorEntity, TuyaClimateEn
 
     async def async_turn_on(self):
         _LOGGER.info(f"{self.entity_id} turn on")
-        await self.coordinator.async_set_hvac_mode(
-            self._infrared_id,
-            self._climate_id,
-            HVACMode.COOL,
-            18,
-            FAN_AUTO
-        )
+        await self.coordinator.async_turn_on(self._infrared_id, self._climate_id)
         self._handle_coordinator_update()
 
     async def async_turn_off(self):
@@ -145,7 +139,7 @@ class TuyaClimate(ClimateEntity, RestoreEntity, CoordinatorEntity, TuyaClimateEn
             else:
                 _LOGGER.info(f"{self.entity_id} setting temperature to {temperature} and hvac mode to {hvac_mode}")
                 fan_mode = self.get_hvac_fan_mode(hvac_mode)
-                if self.get_hvac_power_on(self._attr_hvac_mode):
+                if self._attr_hvac_mode == HVACMode.OFF or self.get_hvac_power_on(self._attr_hvac_mode):
                     await self.coordinator.async_turn_on(self._infrared_id, self._climate_id)
                 await self.coordinator.async_set_hvac_mode(self._infrared_id, self._climate_id, hvac_mode, temperature, fan_mode)
             self._handle_coordinator_update()
@@ -170,7 +164,7 @@ class TuyaClimate(ClimateEntity, RestoreEntity, CoordinatorEntity, TuyaClimateEn
         else:
             temperature = self.get_hvac_temperature(hvac_mode)
             fan_mode = self.get_hvac_fan_mode(hvac_mode)
-            if self.get_hvac_power_on(self._attr_hvac_mode):
+            if self._attr_hvac_mode == HVACMode.OFF or self.get_hvac_power_on(self._attr_hvac_mode):
                 await self.coordinator.async_turn_on(self._infrared_id, self._climate_id)
             await self.coordinator.async_set_hvac_mode(self._infrared_id, self._climate_id, hvac_mode, temperature, fan_mode)
         self._handle_coordinator_update()
