@@ -121,7 +121,13 @@ class TuyaClimate(ClimateEntity, RestoreEntity, CoordinatorEntity, TuyaClimateEn
 
     async def async_turn_on(self):
         _LOGGER.info(f"{self.entity_id} turn on")
-        await self.coordinator.async_turn_on(self._infrared_id, self._climate_id)
+        await self.coordinator.async_set_hvac_mode(
+            self._infrared_id,
+            self._climate_id,
+            HVACMode.COOL,
+            18,
+            FAN_AUTO
+        )
         self._handle_coordinator_update()
 
     async def async_turn_off(self):
