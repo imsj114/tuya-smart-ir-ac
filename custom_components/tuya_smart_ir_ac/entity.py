@@ -327,13 +327,15 @@ class TuyaClimateEntity:
         temperature = self.get_hvac_temperature(hvac_mode)
         fan_mode = self.get_hvac_fan_mode(hvac_mode)
 
-        if not self._custom_power_on and self.get_hvac_power_on(self._current_hvac_mode):
+        force_power_on = self._current_hvac_mode is HVACMode.OFF or self.get_hvac_power_on(self._current_hvac_mode)
+
+        if not self._custom_power_on and force_power_on:
             await self.coordinator.async_turn_on_with_hvac_mode(
                 self._infrared_id, self._climate_id, hvac_mode, temperature, fan_mode
             )
             return
 
-        if self._custom_power_on and self.get_hvac_power_on(self._current_hvac_mode):
+        if self._custom_power_on and force_power_on:
             await self._async_trigger_custom_power_on()
 
         await self.coordinator.async_set_hvac_mode(
@@ -349,13 +351,15 @@ class TuyaClimateEntity:
         if hvac_mode is not None:
             fan_mode = self.get_hvac_fan_mode(hvac_mode)
 
-            if not self._custom_power_on and self.get_hvac_power_on(self._current_hvac_mode):
+            force_power_on = self._current_hvac_mode is HVACMode.OFF or self.get_hvac_power_on(self._current_hvac_mode)
+
+            if not self._custom_power_on and force_power_on:
                 await self.coordinator.async_turn_on_with_hvac_mode(
                     self._infrared_id, self._climate_id, hvac_mode, value, fan_mode
                 )
                 return
 
-            if self._custom_power_on and self.get_hvac_power_on(self._current_hvac_mode):
+            if self._custom_power_on and force_power_on:
                 await self._async_trigger_custom_power_on()
 
             await self.coordinator.async_set_hvac_mode(
